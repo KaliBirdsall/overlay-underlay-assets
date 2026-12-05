@@ -2,9 +2,7 @@
 
 A web AR experience that reveals the hidden first version of Jacques Louis David's portrait of the Lavoisiers at The Met. Point your phone at the marker, play a short narration, and tap to reveal the conservation imaging underneath. It runs in the phone's browser, with no app to install.
 
-[Live demo](ADD-LINK-HERE) · [Case study](https://www.kalibirdsall.com/overlay-underlay)
-
-![Overlay / Underlay screenshot](ADD-IMAGE-PATH-HERE)
+[Live demo on CodePen](https://codepen.io/KBirdsall/pen/MYjzOeN) · [Case study](https://www.kalibirdsall.com/overlay-underlay)
 
 *Independent student project created at Pratt Institute. Not affiliated with or endorsed by The Metropolitan Museum of Art.*
 
@@ -19,8 +17,10 @@ I designed the interactions and interface, then used Claude Code to write and de
 
 ## Try it
 
-1. Open the [live demo](ADD-LINK-HERE) on your computer and scan the QR code with your phone.
-2. Point your phone at the marker, tap **Play**, then tap the overlay button.
+1. Scan the QR code below with your phone.
+2. Point your phone's camera at the marker on the right, tap **Play**, then tap the overlay button.
+
+![QR code and AR marker](QRandMarker.png)
 
 ## Credits
 
