@@ -1,18 +1,189 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="https://unpkg.com/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script src="https://aframe.io/releases/0.8.0/aframe.min.js"></script>
+<script src="https://cdn.rawgit.com/jeromeetienne/AR.js/1.6.0/aframe/build/aframe-ar.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    overflow: hidden;
+    font-family: sans-serif;
+  }
+
+  .control-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 15vh;
+    background: #000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 48px;
+    padding-bottom: 20px;
+    z-index: 9998;
+  }
+
+  .btn {
+    width: 35px;
+    height: 35px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .btn:active {
+    transform: scale(0.93);
+  }
+
+  #playBtn {
+    margin-bottom: 0;
+  }
+  
+  .start-label {
+    position: fixed;
+    bottom: 10vh;
+    left: 0;
+    right: 0;
+    width: 100%;
+    text-align: center;
+    color: #fff;
+    font-size: 18px;
+    letter-spacing: 1px;
+    opacity: 0.8;
+    z-index: 9999;
+  }
+
+  .start-label.hidden { display: none; }
+</style>
 </head>
-<body style="margin:0">
-  <a-scene
-    mindar-image="imageTargetSrc: https://raw.githubusercontent.com/KaliBirdsall/overlay-underlay-assets/refs/heads/main/targets.mind;"
-    vr-mode-ui="enabled: false"
-  >
-    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-    <a-entity mindar-image-target="targetIndex: 0">
-      <a-box position="0 0 0" color="red"></a-box>
-    </a-entity>
+<body>
+
+  <a-scene embedded arjs="patternRatio: 0.75; debugUIEnabled: false;">
+    <a-marker
+      type="pattern"
+      patternRatio="0.75"
+      url="https://raw.githubusercontent.com/KaliBirdsall/overlay-underlay-assets/refs/heads/main/pattern-PaintingOnWhiteBackground-toupload75.patt"
+    >
+      <a-image
+        id="xrayImage"
+        src="https://raw.githubusercontent.com/KaliBirdsall/overlay-underlay-assets/refs/heads/main/david_painting_xrayNEWCROP.png"
+        position="0 0 0"
+        rotation="-90 0 0"
+        width="0.7"
+        height="0.7"
+        opacity="0"
+      ></a-image>
+    </a-marker>
+    <a-entity camera></a-entity>
   </a-scene>
+
+  <div class="start-label" id="startLabel">Touch play to start</div>
+
+  <div class="control-bar">
+
+    <button class="btn" id="playBtn" onclick="handlePlay()">
+      <img id="iconPlay" src="https://raw.githubusercontent.com/KaliBirdsall/overlay-underlay-assets/refs/heads/main/play1.svg" alt="Play" />
+      <img id="iconPause" src="https://raw.githubusercontent.com/KaliBirdsall/overlay-underlay-assets/refs/heads/main/pause1.svg" alt="Pause" style="display:none" />
+      <img id="iconReplay" src="https://raw.githubusercontent.com/KaliBirdsall/overlay-underlay-assets/refs/heads/main/replay1.svg" alt="Replay" style="display:none" />
+    </button>
+
+    <button class="btn" id="xrayBtn" onclick="handleXray()" style="display:none">
+      <img id="iconXrayOff" src="https://raw.githubusercontent.com/KaliBirdsall/overlay-underlay-assets/refs/heads/main/xrayOFF1.svg" alt="X-Ray Off" />
+      <img id="iconXrayOn" src="https://raw.githubusercontent.com/KaliBirdsall/overlay-underlay-assets/refs/heads/main/xrayON1.svg" alt="X-Ray On" style="display:none" />
+    </button>
+
+  </div>
+
+<script>
+  let isPlaying = false;
+  let xrayOn = false;
+  let narrationEnded = false;
+  let audio = null;
+
+  function handlePlay() {
+    if (narrationEnded) {
+      resetToStart();
+      return;
+    }
+    if (!isPlaying) {
+      startNarration();
+    } else {
+      pauseNarration();
+    }
+  }
+
+  function startNarration() {
+    isPlaying = true;
+    document.getElementById('startLabel').classList.add('hidden');
+    document.getElementById('iconPlay').style.display = 'none';
+    document.getElementById('iconPause').style.display = 'block';
+    document.getElementById('xrayBtn').style.display = 'flex';
+
+    if (!audio) {
+      audio = new Audio('https://raw.githubusercontent.com/KaliBirdsall/overlay-underlay-assets/refs/heads/main/narration.m4a');
+      audio.onended = onNarrationEnd;
+    }
+    audio.play();
+  }
+
+  function pauseNarration() {
+    isPlaying = false;
+    document.getElementById('iconPlay').style.display = 'block';
+    document.getElementById('iconPause').style.display = 'none';
+    if (audio) audio.pause();
+  }
+
+  function onNarrationEnd() {
+    isPlaying = false;
+    narrationEnded = true;
+    document.getElementById('iconPlay').style.display = 'none';
+    document.getElementById('iconPause').style.display = 'none';
+    document.getElementById('iconReplay').style.display = 'block';
+  }
+
+  function handleXray() {
+    xrayOn = !xrayOn;
+    const xrayImage = document.getElementById('xrayImage');
+    if (xrayOn) {
+      document.getElementById('iconXrayOff').style.display = 'none';
+      document.getElementById('iconXrayOn').style.display = 'block';
+      xrayImage.setAttribute('opacity', '1');
+    } else {
+      document.getElementById('iconXrayOff').style.display = 'block';
+      document.getElementById('iconXrayOn').style.display = 'none';
+      xrayImage.setAttribute('opacity', '0');
+    }
+  }
+
+  function resetToStart() {
+    isPlaying = false;
+    narrationEnded = false;
+    xrayOn = false;
+    document.getElementById('startLabel').classList.remove('hidden');
+    document.getElementById('iconPlay').style.display = 'block';
+    document.getElementById('iconPause').style.display = 'none';
+    document.getElementById('iconReplay').style.display = 'none';
+    document.getElementById('xrayBtn').style.display = 'none';
+    document.getElementById('iconXrayOff').style.display = 'block';
+    document.getElementById('iconXrayOn').style.display = 'none';
+    document.getElementById('xrayImage').setAttribute('opacity', '0');
+    if (audio) { audio.pause(); audio.currentTime = 0; }
+  }
+</script>
+
 </body>
 </html>
